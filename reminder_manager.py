@@ -1,6 +1,6 @@
 import time
+import platform
 from plyer import notification
-import winsound   # Windows beep sound
 from gps import get_current_location
 from distance import get_distance
 
@@ -9,18 +9,30 @@ reminders = []
 
 BUFFER = 30  # meters
 
+# Conditional import for winsound (Windows only)
+if platform.system() == "Windows":
+    import winsound
+
 def add_reminder(reminder):
     reminders.append(reminder)
 
 def notify(reminder):
-    # Popup notification
-    notification.notify(
-        title="📍 Location Reminder",
-        message=f'{reminder["title"]}\n{reminder["place"]}',
-        timeout=5
-    )
-    # Default audio alert (beep)
-    winsound.Beep(1000, 500)   # 1000 Hz, 0.5 sec
+    # Popup notification (works locally, but not on Streamlit Cloud)
+    try:
+        notification.notify(
+            title="📍 Location Reminder",
+            message=f'{reminder["title"]}\n{reminder["place"]}',
+            timeout=5
+        )
+    except Exception as e:
+        print(f"Notification error: {e}")
+
+    # Default audio alert (beep) - only on Windows
+    if platform.system() == "Windows":
+        winsound.Beep(1000, 500)   # 1000 Hz, 0.5 sec
+    else:
+        # Fallback for non-Windows (e.g., Streamlit Cloud)
+        print("Beep! Reminder triggered:", reminder["title"])
 
 def start_tracking():
     while True:
