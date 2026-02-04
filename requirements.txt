@@ -3,3 +3,4 @@ qrcode[pil]
 streamlit-autorefresh
 folium
 streamlit-folium
+geopy
